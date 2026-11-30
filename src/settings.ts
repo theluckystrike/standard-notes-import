@@ -1,5 +1,5 @@
-import { Notice, PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { Notice, PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { PRO_RULES, PRO_UI, isPro, proNotice } from './pro';
 import { object, safeFolder, type Rule } from './importer';
 import type StandardNotesImportPlugin from './main';
@@ -35,6 +35,7 @@ export class ImportSettingTab extends PluginSettingTab {
 
  productSettingDefinitions(): SettingDefinitionItem[] {
   return [
+   { name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'standard-notes-import', surface: 'settings', detail: PRO_UI.proSummary }); } },
    { name: 'Destination folder', desc: 'Default folder for new notes.', control: { type: 'text', key: 'destination', defaultValue: 'Standard Notes', validate: (v: string) => folderError(v) } },
    ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
    { name: 'Saved tag rules (Pro)', desc: 'Use one source tag => folder rule per line. Source tag names are case sensitive. The first matching rule selects the folder.', render: (setting) => {
