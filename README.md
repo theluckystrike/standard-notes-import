@@ -74,15 +74,13 @@ For a manual install, use the built `main.js`, `manifest.json` and `styles.css` 
 4. Read the planned paths and skipped records. Close the report.
 5. Select "Import notes". Check the new notes and properties.
 
-An import adds files. To undo it, remove the files created for that import. Use the report paths to identify them. The plugin has no undo command.
+An import only adds files. Remove those files using the report paths to undo it.
 
 ## Settings
 
 After a minor or major update, this plugin opens one What's new tab in the background. The tab and settings card suggest other NoteMods plugins and Zovo Chat and link to notemods.com for feedback ([privacy](https://notemods.com/privacy/)). The tab sends no data. Turn the tab off in Settings.
 
-"Destination folder" sets the default for the next import dialog. The dialog can use another folder for one import. Use a relative folder path inside the vault. Empty paths, parent traversal, hidden folder names and unsafe folder names are rejected.
-
-The Pro section has the sponsorship controls, account state and saved tag rules.
+"Destination folder" sets the default relative vault path for the next import dialog. Unsafe or hidden paths are rejected.
 
 ## FAQ
 
@@ -90,9 +88,16 @@ The Pro section has the sponsorship controls, account state and saved tag rules.
 
 No Linux app run, physical mobile device, live payment, live GitHub sign-in, encrypted backup decryption, rich editor conversion or attachment conversion was tested. Tests cover synthetic legacy and version 004 fixtures and the supported editor identifiers. Untested export versions are rejected. Large private backups and synchronization conflicts between devices were not tested.
 
-### Why does a repeat import skip my changed note?
+## NoteMods Pro
 
-The source UUID is its identity. Keeping existing files avoids overwriting edits in the vault. Without the UUID property, a record counts as new, but an occupied path can still block it.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
+
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
+
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
