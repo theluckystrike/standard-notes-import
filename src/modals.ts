@@ -6,11 +6,13 @@ import type { ImportPlan } from './importer';
 export class ImportModal extends Modal {
  private path = '';
  private folder: string;
+ private closed = false;
  constructor(private plugin: StandardNotesImportPlugin) {
   super(plugin.app);
   this.folder = plugin.settings.destination;
  }
  onOpen(): void {
+  this.closed = false;
   this.setTitle('Import a decrypted backup');
   this.contentEl.addClass('standard-notes-import');
   this.contentEl.createEl('p', { text: 'Select a decrypted .json or .txt backup in this vault. Encrypted notes and unsupported editors are skipped. Existing notes keep their text.' });
@@ -29,29 +31,29 @@ export class ImportModal extends Modal {
   new Setting(this.contentEl).setName('Check the backup').setDesc('The free report lists new paths and skipped records. The pro preview also shows changed source records.').addButton((b) => b.setButtonText('Check backup').setDisabled(!this.path).onClick(async () => {
    b.setDisabled(true);
    try { this.plugin.showReport(await this.plugin.inspectBackup(await this.plugin.readBackup(this.path), this.folder)); }
-   catch (e) { status.setText(e instanceof Error ? e.message : String(e)); }
-   finally { b.setDisabled(false); }
+   catch (e) { if (!this.closed) status.setText(e instanceof Error ? e.message : String(e)); }
+   finally { if (!this.closed) b.setDisabled(false); }
   })).addButton((b) => b.setButtonText('Preview changes (pro)').setDisabled(!this.path).onClick(async () => {
    // A free user gets the shared Pro notice. No backup is read and no preview opens.
    if (!isPro()) { proNotice(PRO_PREVIEW); return; }
    b.setDisabled(true);
    try { this.plugin.showReport(await this.plugin.inspectBackup(await this.plugin.readBackup(this.path), this.folder, true)); }
-   catch (e) { status.setText(e instanceof Error ? e.message : String(e)); }
-   finally { b.setDisabled(false); }
+   catch (e) { if (!this.closed) status.setText(e instanceof Error ? e.message : String(e)); }
+   finally { if (!this.closed) b.setDisabled(false); }
   }));
   new Setting(this.contentEl).setName('Create new notes').setDesc('The backup stays in place. Repeat imports skip source identifiers found in vault properties.').addButton((b) => {
    b.setButtonText('Import notes').setCta().setDisabled(!this.path).onClick(async () => {
     b.setDisabled(true);
     try {
      const plan = await this.plugin.importBackup(await this.plugin.readBackup(this.path), this.folder);
-     this.close();
+     if (!this.closed) this.close();
      this.plugin.showReport(plan, true);
-    } catch (e) { status.setText(e instanceof Error ? e.message : String(e)); b.setDisabled(false); }
+    } catch (e) { if (!this.closed) { status.setText(e instanceof Error ? e.message : String(e)); b.setDisabled(false); } }
    });
    b.buttonEl.dataset.action = 'import';
   });
  }
- onClose(): void { this.contentEl.empty(); this.plugin.forgetModal(this); }
+ onClose(): void { this.closed = true; this.contentEl.empty(); this.plugin.forgetModal(this); }
 }
 
 export class ReportModal extends Modal {

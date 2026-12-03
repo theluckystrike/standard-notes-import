@@ -26,7 +26,7 @@ export function existingNote(path: string, text: string): Existing | null {
  if (!match) return null;
  let value: unknown;
  try { value = parseYaml(match[1]!); } catch { return null; }
- if (!object(value) || typeof value.source_uuid !== 'string') return null;
+ if (!object(value) || typeof value.source_uuid !== 'string' || !value.source_uuid.trim()) return null;
  const source: SourceNote | undefined = typeof value.source_title === 'string' && Array.isArray(value.source_tags) && value.source_tags.every((v: unknown) => typeof v === 'string')
   ? { uuid: value.source_uuid, title: value.source_title, text: text.slice(match[0].length), tags: [...value.source_tags].sort(),
    ...(typeof value.source_created_at === 'string' ? { createdAt: value.source_created_at } : {}),
@@ -83,7 +83,7 @@ export default class StandardNotesImportPlugin extends Plugin {
   modal.open();
  }
  forgetModal(modal: ImportModal | ReportModal): void { this.modals.delete(modal); }
- async saveSettings(): Promise<void> { await this.saveData(this.settings); }
+ async saveSettings(): Promise<void> { if (this.unloaded) return; await this.saveData(this.settings); }
  async saveRules(rules: Rule[]): Promise<void> {
   if (!isPro()) throw new Error(proText(PRO_RULES));
   const checked = rules.map((r) => ({ tag: r.tag.trim(), folder: safeFolder(r.folder) }));
@@ -93,9 +93,11 @@ export default class StandardNotesImportPlugin extends Plugin {
   await this.saveSettings();
  }
  async readBackup(path: string): Promise<unknown> {
+  this.requireLoaded();
   const file = this.app.vault.getAbstractFileByPath(normalizePath(path));
   if (!(file instanceof TFile) || !['json', 'txt'].includes(file.extension.toLowerCase())) throw new Error('Select a .json or .txt backup in this vault.');
   const text = await this.app.vault.read(file);
+  this.requireLoaded();
   try { return JSON.parse(text.replace(/^\uFEFF/, '')) as unknown; } catch { throw new Error('The backup is not valid JSON.'); }
  }
  async inspectBackup(input: unknown, folder: string, preview = false): Promise<ImportPlan> {

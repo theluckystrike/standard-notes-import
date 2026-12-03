@@ -95,7 +95,7 @@ function removeControls(value: string): string {
  return [...value].map((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 ? '-' : c).join('');
 }
 export function safeTitle(title: string): string {
- let name = removeControls(title.normalize('NFC').replace(/[\u00a0\u202f]/g, ' ')).replace(/[<>:"/\\|?*]/g, '-').replace(/[. ]+$/g, '').trim();
+ let name = removeControls(title.replace(/\uFEFF/g, '').normalize('NFC').replace(/[\u00a0\u202f]/g, ' ')).replace(/[<>:"/\\|?*]/g, '-').replace(/[. ]+$/g, '').trim();
  const encoder = new TextEncoder();
  let short = '';
  for (const c of [...name].slice(0, 80)) {
@@ -108,7 +108,7 @@ export function safeTitle(title: string): string {
  return name;
 }
 export function safeFolder(folder: string): string {
- const normalized = folder.trim().replace(/\\/g, '/').normalize('NFC').replace(/[\u00a0\u202f]/g, ' ');
+ const normalized = folder.replace(/\uFEFF/g, '').trim().replace(/\\/g, '/').normalize('NFC').replace(/[\u00a0\u202f]/g, ' ');
  const segments = normalized.split('/');
  if (!normalized || segments.some((s) => !s || s === '.' || s === '..' || s.startsWith('.') || s !== s.trim() || /[<>:"|?*]/.test(s) || removeControls(s) !== s || /[. ]$/.test(s) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(s))) throw new Error('Use a relative folder path with safe folder names.');
  return normalized;
@@ -119,6 +119,11 @@ export function tagValue(name: string): string {
  return tag;
 }
 
+function normalizeForCompare(note: SourceNote | undefined): SourceNote | undefined {
+ if (!note) return undefined;
+ return { ...note, text: note.text.replace(/\r\n/g, '\n') };
+}
+
 /** Plans new files. Existing UUIDs and occupied paths produce reports, not writes. */
 export function planImport(input: unknown, folder = 'Standard Notes', existing: Existing[] = [], occupied: string[] = [], rules: Rule[] = [], preview = false): ImportPlan {
  const backup = parseBackup(input);
@@ -127,13 +132,13 @@ export function planImport(input: unknown, folder = 'Standard Notes', existing: 
  const notes: PlannedNote[] = [];
  const issues = [...backup.issues];
  const changed: ImportPlan['changed'] = [];
- const paths = new Set(occupied.map((p) => p.normalize('NFC').toLowerCase()));
+ const paths = new Set(occupied.map((p) => p.replace(/\\/g, '/').normalize('NFC').toLowerCase()));
  const uuids = new Map(existing.map((e) => [e.uuid, e]));
  for (const note of backup.notes) {
   const prior = uuids.get(note.uuid);
   if (prior) {
    issues.push({ uuid: note.uuid, reason: `Duplicate UUID in vault: ${prior.path}` });
-   if (preview && JSON.stringify(prior.source) !== JSON.stringify(note)) changed.push({ uuid: note.uuid, path: prior.path, before: prior.source ?? null, after: note });
+   if (preview && JSON.stringify(normalizeForCompare(prior.source)) !== JSON.stringify(normalizeForCompare(note))) changed.push({ uuid: note.uuid, path: prior.path, before: prior.source ?? null, after: note });
    continue;
   }
   const target = checkedRules.find((r) => note.tags.includes(r.tag))?.folder ?? destination;
