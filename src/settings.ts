@@ -35,7 +35,23 @@ export class ImportSettingTab extends PluginSettingTab {
 
  productSettingDefinitions(): SettingDefinitionItem[] {
   return [
-   { name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'standard-notes-import', surface: 'settings', detail: PRO_UI.proSummary }); } },
+   {
+    name: 'Pro catalog value',
+    visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
+    render: (setting: Setting) => {
+     setting.settingEl.empty();
+     renderProValueCard(setting.settingEl, {
+      pluginId: 'standard-notes-import',
+      surface: 'settings',
+      detail: PRO_UI.proSummary,
+      proFeatures: [
+       'Save source tag to folder routing rules so tagged notes land in the right vault folders',
+       'Preview changed records side by side against existing vault notes before repeat imports',
+       'Inspect text, title, tag, and timestamp changes without overwriting local vault notes',
+      ],
+     });
+    },
+   },
    { name: 'Destination folder', desc: 'Default folder for new notes.', control: { type: 'text', key: 'destination', defaultValue: 'Standard Notes', validate: (v: string) => folderError(v) } },
    ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
    { name: 'Saved tag rules (Pro)', desc: 'Use one source tag => folder rule per line. Source tag names are case sensitive. The first matching rule selects the folder.', render: (setting) => {
