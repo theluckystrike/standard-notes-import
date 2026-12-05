@@ -19,16 +19,18 @@ export class ImportModal extends Modal {
   const files = this.app.vault.getFiles().filter((f) => ['json', 'txt'].includes(f.extension.toLowerCase())).sort((a, b) => a.path.localeCompare(b.path));
   this.path = (files.find((f) => f.name === 'Standard Notes Backup and Import File.txt') ?? files.find((f) => f.extension.toLowerCase() === 'json') ?? files[0])?.path ?? '';
   if (!files.length) this.contentEl.createEl('p', { text: 'Put a decrypted .json or .txt backup in your vault, then open this command again.' });
+  const status = this.contentEl.createEl('p', { cls: 'sni-status', attr: { role: 'status', 'aria-live': 'polite' } });
   new Setting(this.contentEl).setName('Backup file').addDropdown((d) => {
-   d.addOptions(Object.fromEntries(files.map((f) => [f.path, f.path]))).setValue(this.path).onChange((v) => { this.path = v; });
+   d.addOptions(Object.fromEntries(files.map((f) => [f.path, f.path]))).setValue(this.path).onChange((v) => { this.path = v; status.setText(''); });
    d.selectEl.dataset.field = 'backup';
   });
   new Setting(this.contentEl).setName('Destination folder').setDesc('New notes use this folder. Pro tag rules can select another folder.').addText((t) => {
-   t.setValue(this.folder).onChange((v) => { this.folder = v; });
+   t.setValue(this.folder).onChange((v) => { this.folder = v; status.setText(''); });
    t.inputEl.dataset.field = 'destination';
   });
-  const status = this.contentEl.createEl('p', { cls: 'sni-status', attr: { role: 'status' } });
+  this.contentEl.appendChild(status);
   new Setting(this.contentEl).setName('Check the backup').setDesc('The free report lists new paths and skipped records. The pro preview also shows changed source records.').addButton((b) => b.setButtonText('Check backup').setDisabled(!this.path).onClick(async () => {
+   status.setText('');
    b.setDisabled(true);
    try { this.plugin.showReport(await this.plugin.inspectBackup(await this.plugin.readBackup(this.path), this.folder)); }
    catch (e) { if (!this.closed) status.setText(e instanceof Error ? e.message : String(e)); }
@@ -36,6 +38,7 @@ export class ImportModal extends Modal {
   })).addButton((b) => b.setButtonText('Preview changes (pro)').setDisabled(!this.path).onClick(async () => {
    // A free user gets the shared Pro notice. No backup is read and no preview opens.
    if (!isPro()) { proNotice(PRO_PREVIEW); return; }
+   status.setText('');
    b.setDisabled(true);
    try { this.plugin.showReport(await this.plugin.inspectBackup(await this.plugin.readBackup(this.path), this.folder, true)); }
    catch (e) { if (!this.closed) status.setText(e instanceof Error ? e.message : String(e)); }
@@ -43,6 +46,7 @@ export class ImportModal extends Modal {
   }));
   new Setting(this.contentEl).setName('Create new notes').setDesc('The backup stays in place. Repeat imports skip source identifiers found in vault properties.').addButton((b) => {
    b.setButtonText('Import notes').setCta().setDisabled(!this.path).onClick(async () => {
+    status.setText('');
     b.setDisabled(true);
     try {
      const plan = await this.plugin.importBackup(await this.plugin.readBackup(this.path), this.folder);
@@ -62,9 +66,17 @@ export class ReportModal extends Modal {
   this.setTitle(this.imported ? 'Standard Notes import report' : 'Standard Notes backup check');
   const el = this.contentEl;
   el.addClass('standard-notes-import');
-  el.createEl('p', { text: `${this.imported ? 'Created' : 'Ready'}: ${this.plan.notes.length} notes. Report entries: ${this.plan.issues.length}. Changed records: ${this.plan.changed.length}.`, cls: 'sni-summary' });
+  const n = this.plan.notes.length;
+  const i = this.plan.issues.length;
+  const c = this.plan.changed.length;
+  el.createEl('p', {
+   text: `${this.imported ? 'Created' : 'Ready'}: ${n} ${n === 1 ? 'note' : 'notes'}. Report ${i === 1 ? 'entry' : 'entries'}: ${i}. Changed ${c === 1 ? 'record' : 'records'}: ${c}.`,
+   cls: 'sni-summary',
+   attr: { 'aria-live': 'polite' },
+  });
   el.createEl('p', { text: this.imported ? 'The backup and existing notes stay in place.' : 'This check writes no notes. Changed records are for review; version 1 does not merge updates.' });
   const rows = el.createDiv({ cls: 'sni-report' });
+  if (n === 0 && i === 0 && c === 0) rows.createEl('p', { text: 'No new notes, issues, or changed records found in this backup.', cls: 'sni-empty' });
   for (const note of this.plan.notes) {
    const row = rows.createDiv({ cls: 'sni-row' });
    row.createEl('strong', { text: note.title || '(empty title)' });

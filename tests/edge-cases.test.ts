@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
 import { planImport, safeFolder, safeTitle } from '../src/importer';
 import StandardNotesImportPlugin, { existingNote } from '../src/main';
+import { ImportModal, ReportModal } from '../src/modals';
 import manifest from '../manifest.json';
 
 describe('defensive edge cases', () => {
@@ -46,5 +47,29 @@ describe('defensive edge cases', () => {
 		await expect(plugin.readBackup('backup.json')).rejects.toThrow('unloaded');
 		await plugin.saveSettings();
 		expect(saveSpy).not.toHaveBeenCalled();
+	});
+
+	it('clears stale status text on input change and renders empty-state report cleanly', () => {
+		const app = App.createConfigured__({ files: { 'backup.json': '{"items":[]}' } });
+		const plugin = new StandardNotesImportPlugin(app as never, manifest as never);
+		const modal = new ImportModal(plugin);
+		modal.open();
+		const status = modal.contentEl.querySelector('.sni-status');
+		expect(status?.getAttribute('aria-live')).toBe('polite');
+		if (status) status.textContent = 'Previous error';
+		const dest = modal.contentEl.querySelector<HTMLInputElement>('input[data-field="destination"]');
+		expect(dest).not.toBeNull();
+		if (dest) {
+			dest.value = 'Imported/Updated';
+			dest.dispatchEvent(new Event('input'));
+		}
+		expect(status?.textContent).toBe('');
+		modal.close();
+
+		const report = new ReportModal(plugin, { notes: [], issues: [], changed: [] }, false);
+		report.open();
+		expect(report.contentEl.querySelector('.sni-summary')?.getAttribute('aria-live')).toBe('polite');
+		expect(report.contentEl.querySelector('.sni-empty')?.textContent).toContain('No new notes');
+		report.close();
 	});
 });
