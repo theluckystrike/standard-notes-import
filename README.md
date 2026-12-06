@@ -6,6 +6,13 @@ The free importer has no note count limit. It keeps the backup in place and leav
 
 <img src="https://raw.githubusercontent.com/theluckystrike/standard-notes-import/HEAD/docs/import-flow.gif" alt="Choose a backup, check note paths and inspect the import report" width="720">
 
+## 30-second quickstart
+
+1. Install and enable Standard Notes Import under Obsidian Settings and Community plugins.
+2. Copy your decrypted Standard Notes `.txt` or `.json` backup file into your vault.
+3. Open the command palette and run "Standard Notes Import: Import a decrypted backup".
+4. Pick the backup file and destination folder, select "Check backup" to inspect planned paths, then click "Import notes".
+
 ## Features
 
 ### Choose a decrypted backup
@@ -90,14 +97,21 @@ No Linux app run, physical mobile device, live payment, live GitHub sign-in, enc
 
 ## NoteMods Pro
 
-One sponsorship activates Pro in this plugin and across every NoteMods plugin. Sponsor [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=standard-notes-import) for lifetime access or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=standard-notes-import) on GitHub Sponsors.
+One sponsorship activates Pro in this plugin and across all 300+ NoteMods plugins.
+
+- [$29 lifetime (all 300+ NoteMods plugins)](https://github.com/sponsors/theluckystrike?frequency=one-time&sponsor=theluckystrike&tier_id=690565)
+- [$9/mo monthly (cancel anytime)](https://github.com/sponsors/theluckystrike?frequency=recurring&sponsor=theluckystrike&tier_id=690564)
 
 | Plan | Price | Included |
 | --- | --- | --- |
 | Free | $0 | Core features with no account required |
-| NoteMods Pro | $29 once or $9 a month | All Pro features in this plugin and every NoteMods plugin |
+| NoteMods Pro | $29 lifetime or $9/mo monthly | All Pro features in this plugin and all 300+ NoteMods plugins |
 
 See the [NoteMods starter vault](https://notemods.com/starter-vault/), browse [NoteMods tools](https://notemods.com/tools/), or read the [quick install guide](https://notemods.com/install-now/).
+
+## Custom team builds
+
+Need a tailored migration tool or team workflow for your vault? Visit [NoteMods Custom Builds](https://notemods.com/custom/) to sponsor development directly through GitHub Sponsors developer tiers, including a $199 feature addition, a $999 custom plugin build, or a $9,999 team suite.
 
 ## Payment, account and network
 
@@ -121,21 +135,16 @@ Use the repository's issue tracker for bug reports. Include the Obsidian version
 
 Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Chat](https://t.me/+k2MM-BIc7SQ5OWM0) on Telegram. It has a topic for these plugins. You can also open an issue here.
 
-## Thirty-second quickstart
-
-1. Open Obsidian Settings, select Community plugins, and enable Standard Notes Import.
-2. Open the Standard Notes Import settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
-
 ## Free and Pro comparison
 
-| Feature | Free | NoteMods Pro ($29 once or $9 monthly) |
+| Feature | Free | NoteMods Pro ($29 lifetime or $9/mo monthly) |
 | --- | --- | --- |
 | Core plugin workflow | Included | Included |
-| Saved presets and Pro options | Limited | Included across all 278+ NoteMods plugins |
+| Saved presets and Pro options | Limited | Included across all 300+ NoteMods plugins |
 | Activation method | None needed | Instant GitHub sign-in with no license keys |
 | Obsidian Starter Vaults | [35 free Starter Vaults](https://notemods.com/starter-vault/) | [35 free Starter Vaults](https://notemods.com/starter-vault/) |
 
-- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565)
+- [$29 lifetime (all 300+ NoteMods plugins)](https://github.com/sponsors/theluckystrike?frequency=one-time&sponsor=theluckystrike&tier_id=690565)
+- [$9/mo monthly (cancel anytime)](https://github.com/sponsors/theluckystrike?frequency=recurring&sponsor=theluckystrike&tier_id=690564)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
