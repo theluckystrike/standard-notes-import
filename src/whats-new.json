@@ -1,10 +1,10 @@
 {
 	"id": "standard-notes-import",
 	"name": "Standard Notes Import",
-	"version": "1.2.11",
+	"version": "1.2.12",
 	"changes": [
-		"The import dialog now clears stale status messages when you edit options or start a new check and announces updates via live regions.",
-		"The import report now displays a clear empty-state message when no new notes, issues, or changed records are found."
+		"The import dialog now adds ARIA labels, coordinates busy states across action buttons, and lets you press Enter in the destination field to check a backup.",
+		"The report panel is now keyboard-scrollable with a labeled region, and backup checks safely skip unreadable Markdown files."
 	],
 	"tip": "Keep the original .txt backup name; renaming it to .json is not needed.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Standard Notes Import is one of over 100 small plugins that I make. Thank you for moving your notes into Obsidian with it.",

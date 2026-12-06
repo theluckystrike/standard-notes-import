@@ -107,8 +107,13 @@ export default class StandardNotesImportPlugin extends Plugin {
   const files = this.app.vault.getFiles();
   for (const file of files) {
    if (file.extension.toLowerCase() !== 'md') continue;
-   const note = existingNote(file.path, await this.app.vault.read(file));
+   let content: string;
+   try { content = await this.app.vault.read(file); } catch {
+    this.requireLoaded();
+    continue;
+   }
    this.requireLoaded();
+   const note = existingNote(file.path, content);
    if (note) existing.push(note);
   }
   const plan = planImport(input, normalizePath(safeFolder(folder)), existing, files.map((f) => f.path), isPro() ? this.settings.rules : [], preview);

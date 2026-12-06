@@ -70,6 +70,51 @@ describe('defensive edge cases', () => {
 		report.open();
 		expect(report.contentEl.querySelector('.sni-summary')?.getAttribute('aria-live')).toBe('polite');
 		expect(report.contentEl.querySelector('.sni-empty')?.textContent).toContain('No new notes');
+		const region = report.contentEl.querySelector('.sni-report');
+		expect(region?.getAttribute('role')).toBe('region');
+		expect(region?.getAttribute('aria-label')).toBe('Import report details');
+		expect(region?.getAttribute('tabindex')).toBe('0');
 		report.close();
+	});
+
+	it('adds ARIA labels and runs backup check when pressing Enter in destination input', async () => {
+		const app = App.createConfigured__({ files: { 'backup.json': '{"items":[]}' } });
+		const plugin = new StandardNotesImportPlugin(app as never, manifest as never);
+		const showReportSpy = vi.spyOn(plugin, 'showReport').mockImplementation(() => undefined);
+		const modal = new ImportModal(plugin);
+		modal.onOpen();
+		const select = modal.contentEl.querySelector<HTMLSelectElement>('select[data-field="backup"]');
+		const dest = modal.contentEl.querySelector<HTMLInputElement>('input[data-field="destination"]');
+		expect(select?.getAttribute('aria-label')).toBe('Backup file');
+		expect(dest?.getAttribute('aria-label')).toBe('Destination folder');
+		dest?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		expect(modal.contentEl.getAttribute('aria-busy')).toBe('true');
+		await vi.waitFor(() => expect(showReportSpy).toHaveBeenCalledTimes(1));
+		expect(modal.contentEl.getAttribute('aria-busy')).toBe('false');
+		modal.close();
+		expect(modal.contentEl.getAttribute('aria-busy')).toBeNull();
+	});
+
+	it('skips unreadable markdown files during inspectBackup instead of failing the import check', async () => {
+		const app = App.createConfigured__({
+			files: {
+				'broken.md': 'content',
+				'good.md': '---\nsource_uuid: u-existing\nsource_title: Existing\nsource_tags: []\n---\nBody',
+			},
+		});
+		const plugin = new StandardNotesImportPlugin(app as never, manifest as never);
+		const origRead = app.vault.read.bind(app.vault);
+		vi.spyOn(app.vault, 'read').mockImplementation(async (file) => {
+			if (file.path === 'broken.md') throw new Error('EACCES');
+			return origRead(file);
+		});
+		const backup = {
+			items: [
+				{ uuid: 'u-existing', content_type: 'Note', content: { title: 'Existing', text: 'Body', references: [] } },
+				{ uuid: 'u-new', content_type: 'Note', content: { title: 'Fresh', text: 'New body', references: [] } },
+			],
+		};
+		const plan = await plugin.inspectBackup(backup, 'Imported');
+		expect(plan.notes.map((n) => n.uuid)).toEqual(['u-new']);
 	});
 });
