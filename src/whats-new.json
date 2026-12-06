@@ -1,10 +1,10 @@
 {
 	"id": "standard-notes-import",
 	"name": "Standard Notes Import",
-	"version": "1.2.12",
+	"version": "1.3.0",
 	"changes": [
-		"The import dialog now adds ARIA labels, coordinates busy states across action buttons, and lets you press Enter in the destination field to check a backup.",
-		"The report panel is now keyboard-scrollable with a labeled region, and backup checks safely skip unreadable Markdown files."
+		"Added a Copy report button to the backup check and import report modal so you can copy planned or created paths, issues, and changed records as Markdown.",
+		"The import dialog keeps ARIA labels, coordinated busy states, and keyboard-scrollable report regions."
 	],
 	"tip": "Keep the original .txt backup name; renaming it to .json is not needed.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Standard Notes Import is one of over 100 small plugins that I make. Thank you for moving your notes into Obsidian with it.",

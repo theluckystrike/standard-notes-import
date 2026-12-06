@@ -44,7 +44,7 @@ Paths use a safe title and the full source UUID, such as `Trip plan--n1.md`. Pat
 
 The report lists unsupported records, encrypted content, malformed shapes, missing tag references, duplicate UUIDs and path conflicts. A duplicate within the backup produces at most one note. A UUID already in the properties of a vault Markdown file is skipped, even if that file was renamed or moved.
 
-The importer does not choose a numbered replacement path. If a write fails, the report names the path and the error. Notes created before that failure stay in the vault. The report stays open until you close it.
+The importer does not choose a numbered replacement path. If a write fails, the report names the path and the error. Notes created before that failure stay in the vault. The report stays open until you close it, and "Copy report" copies the summary, paths and skipped entries as Markdown.
 
 <img src="https://raw.githubusercontent.com/theluckystrike/standard-notes-import/HEAD/docs/skip-report.png" alt="The report lists encrypted content, an unsupported editor and duplicate UUIDs" width="720">
 

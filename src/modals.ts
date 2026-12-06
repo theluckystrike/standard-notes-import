@@ -1,7 +1,7 @@
-import { Modal, Setting } from 'obsidian';
+import { Modal, Notice, Setting } from 'obsidian';
 import { isPro, PRO_PREVIEW, proNotice } from './pro';
 import type StandardNotesImportPlugin from './main';
-import type { ImportPlan } from './importer';
+import { formatReportMarkdown, type ImportPlan } from './importer';
 
 export class ImportModal extends Modal {
  private path = '';
@@ -144,7 +144,20 @@ export class ReportModal extends Modal {
    }
   }
   for (const issue of this.plan.issues) rows.createEl('p', { text: `${issue.uuid}: ${issue.reason}`, cls: 'sni-issue' });
-  new Setting(el).addButton((b) => b.setButtonText('Close report').onClick(() => this.close()));
+  new Setting(el)
+   .addButton((b) => {
+    b.setButtonText('Copy report').onClick(async () => {
+     const text = formatReportMarkdown(this.plan, this.imported, isPro());
+     try {
+      await navigator.clipboard.writeText(text);
+      new Notice('Copied report to clipboard.');
+     } catch {
+      new Notice('Could not copy report to clipboard.');
+     }
+    });
+    b.buttonEl.dataset.action = 'copy-report';
+   })
+   .addButton((b) => b.setButtonText('Close report').onClick(() => this.close()));
  }
  onClose(): void { this.contentEl.empty(); this.plugin.forgetModal(this); }
 }

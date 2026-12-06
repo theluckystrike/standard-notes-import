@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
-import { planImport, safeFolder, safeTitle } from '../src/importer';
+import { formatReportMarkdown, planImport, safeFolder, safeTitle } from '../src/importer';
 import StandardNotesImportPlugin, { existingNote } from '../src/main';
 import { ImportModal, ReportModal } from '../src/modals';
 import manifest from '../manifest.json';
@@ -116,5 +116,58 @@ describe('defensive edge cases', () => {
 		};
 		const plan = await plugin.inspectBackup(backup, 'Imported');
 		expect(plan.notes.map((n) => n.uuid)).toEqual(['u-new']);
+	});
+});
+
+describe('report markdown export', () => {
+	it('formats an empty backup check report cleanly', () => {
+		const md = formatReportMarkdown({ notes: [], issues: [], changed: [] }, false, false);
+		expect(md).toContain('# Standard Notes backup check');
+		expect(md).toContain('Ready: 0 notes | Report entries: 0 | Changed records: 0');
+		expect(md).toContain('No new notes, issues, or changed records found in this backup.');
+	});
+
+	it('formats created notes, issues, and Pro changed records into Markdown sections', () => {
+		const plan = {
+			notes: [{ uuid: 'n1', title: 'Trip Plan', text: 'Body', tags: ['travel', 'work'], path: 'Imported/Trip Plan--n1.md' }],
+			issues: [{ uuid: 'n2', reason: 'Encrypted content: select a decrypted backup' }],
+			changed: [{
+				uuid: 'n3',
+				path: 'Imported/Old--n3.md',
+				before: null,
+				after: { uuid: 'n3', title: 'Old', text: 'Updated', tags: [] },
+			}],
+		};
+		const freeMd = formatReportMarkdown(plan, true, false);
+		expect(freeMd).toContain('# Standard Notes import report');
+		expect(freeMd).toContain('## Created notes');
+		expect(freeMd).toContain('- `Imported/Trip Plan--n1.md` (Trip Plan, UUID n1, tags: travel, work)');
+		expect(freeMd).toContain('## Report entries');
+		expect(freeMd).toContain('- n2: Encrypted content: select a decrypted backup');
+		expect(freeMd).not.toContain('## Changed records');
+
+		const proMd = formatReportMarkdown(plan, true, true);
+		expect(proMd).toContain('## Changed records');
+		expect(proMd).toContain('- `Imported/Old--n3.md` (UUID n3)');
+	});
+
+	it('copies the Markdown report to the clipboard when clicking Copy report in ReportModal', async () => {
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+		const app = App.createConfigured__({ files: {} });
+		const plugin = new StandardNotesImportPlugin(app as never, manifest as never);
+		const plan = {
+			notes: [{ uuid: 'n1', title: '', text: 'Body', tags: [], path: 'Imported/Untitled--n1.md' }],
+			issues: [],
+			changed: [],
+		};
+		const report = new ReportModal(plugin, plan, false);
+		report.onOpen();
+		const copyBtn = report.contentEl.querySelector<HTMLButtonElement>('button[data-action="copy-report"]');
+		expect(copyBtn).not.toBeNull();
+		copyBtn?.click();
+		await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+		expect(writeText.mock.calls[0]?.[0]).toContain('- `Imported/Untitled--n1.md` ((empty title), UUID n1, tags: (none))');
+		report.close();
 	});
 });

@@ -150,3 +150,41 @@ export function planImport(input: unknown, folder = 'Standard Notes', existing: 
  }
  return { notes, issues, changed };
 }
+
+/** Formats an import check or completion report as plain Markdown for clipboard export. */
+export function formatReportMarkdown(plan: ImportPlan, imported: boolean, includeChanged = false): string {
+ const heading = imported ? '# Standard Notes import report' : '# Standard Notes backup check';
+ const n = plan.notes.length;
+ const i = plan.issues.length;
+ const c = plan.changed.length;
+ const lines: string[] = [
+  heading,
+  '',
+  `${imported ? 'Created' : 'Ready'}: ${n} ${n === 1 ? 'note' : 'notes'} | Report ${i === 1 ? 'entry' : 'entries'}: ${i} | Changed ${c === 1 ? 'record' : 'records'}: ${c}`,
+ ];
+ if (n === 0 && i === 0 && (!includeChanged || c === 0)) {
+  lines.push('', 'No new notes, issues, or changed records found in this backup.');
+  return lines.join('\n');
+ }
+ if (n > 0) {
+  lines.push('', imported ? '## Created notes' : '## Planned notes', '');
+  for (const note of plan.notes) {
+   const title = note.title || '(empty title)';
+   const tags = note.tags.length ? note.tags.join(', ') : '(none)';
+   lines.push(`- \`${note.path}\` (${title}, UUID ${note.uuid}, tags: ${tags})`);
+  }
+ }
+ if (includeChanged && c > 0) {
+  lines.push('', '## Changed records', '');
+  for (const change of plan.changed) {
+   lines.push(`- \`${change.path}\` (UUID ${change.uuid})`);
+  }
+ }
+ if (i > 0) {
+  lines.push('', '## Report entries', '');
+  for (const issue of plan.issues) {
+   lines.push(`- ${issue.uuid}: ${issue.reason}`);
+  }
+ }
+ return lines.join('\n');
+}
